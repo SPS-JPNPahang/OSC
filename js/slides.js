@@ -11,11 +11,12 @@
 ═══════════════════════════════════════════════════════ */
 
 const slidesData = [
-    { image: 'images/slider/slide1.jpg' },
-    { image: 'images/slider/slide2.jpg' },
-    { image: 'images/slider/slide3.jpg' },
-    { image: 'images/slider/slide4.jpg' },
-    { image: 'images/slider/slide5.jpg' }
+    { image: 'images/slider/slide1.png' },
+    { image: 'images/slider/slide2.png' },
+    { image: 'images/slider/slide3.png' },
+    { image: 'images/slider/slide4.png' },
+    { image: 'images/slider/slide5.png' },
+    { image: 'images/slider/slide6.png' }
 
     // Contoh banner dengan pautan:
     // { image: 'images/slider/slide6.jpg', link: 'https://contoh.com' }
