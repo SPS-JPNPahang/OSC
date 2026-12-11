@@ -8,6 +8,13 @@
 
   if (Date.now() >= BUKA_SEMULA.getTime()) return; // Sudah tamat penyelenggaraan
 
+  // Kod akses selenggara (disemak di Apps Script, property MAINTENANCE_CODE)
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbznhf3kCyoQHRFwk6QYtSSJ8VoCeb83bnu5U4OshYNTrp5N3_mYd1aCtpWCnCdnpCFcEg/exec';
+  const KUNCI_AKSES = 'osc_akses_selenggara';
+  try {
+    if (localStorage.getItem(KUNCI_AKSES) === '1') return; // Browser ini sudah disahkan
+  } catch (e) {}
+
   // Sembunyikan semua kandungan asal laman
   const style = document.createElement('style');
   style.textContent =
@@ -46,6 +53,13 @@
             '<div class="cd-box"><div class="cd-num" id="cdSaat">00</div><div class="cd-lbl">SAAT</div></div>' +
           '</div>' +
         '</div>' +
+        '<form id="formKodAkses" style="margin-top:18px;display:flex;gap:8px;">' +
+          '<input type="password" id="inputKodAkses" placeholder="Kod Akses" required ' +
+          'style="flex:1;min-width:0;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;">' +
+          '<button type="submit" id="btnKodAkses" ' +
+          'style="padding:11px 18px;border:none;border-radius:8px;background:#0f172a;color:#fff;font-weight:700;cursor:pointer;">Masuk</button>' +
+        '</form>' +
+        '<p id="ralatKodAkses" style="display:none;color:#dc2626;font-size:13px;margin:8px 0 0;"></p>' +
         '<p style="font-size:12px;color:#94a3b8;margin:20px 0 0;">' +
           'Sektor Pengurusan Sekolah<br>Jabatan Pendidikan Negeri Pahang</p>' +
       '</div>';
@@ -53,6 +67,44 @@
 
     kemasKiniCountdown();
     setInterval(kemasKiniCountdown, 1000);
+
+    document.getElementById('formKodAkses').addEventListener('submit', semakKodAkses);
+  }
+
+  function semakKodAkses(e) {
+    e.preventDefault();
+    const input = document.getElementById('inputKodAkses');
+    const btn = document.getElementById('btnKodAkses');
+    const ralat = document.getElementById('ralatKodAkses');
+
+    btn.disabled = true;
+    btn.textContent = '...';
+    ralat.style.display = 'none';
+
+    fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'maintenance', password: input.value.trim() })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.success) {
+          try { localStorage.setItem(KUNCI_AKSES, '1'); } catch (err) {}
+          location.reload();
+        } else {
+          ralat.textContent = 'Kod akses salah.';
+          ralat.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Masuk';
+          input.select();
+        }
+      })
+      .catch(function () {
+        ralat.textContent = 'Tidak dapat menghubungi pelayan. Sila cuba lagi.';
+        ralat.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+      });
   }
 
   function duaDigit(n) {
